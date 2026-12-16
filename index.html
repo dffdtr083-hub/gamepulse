@@ -39,7 +39,6 @@
     padding-bottom: 48px;
   }
 
-  /* Top Header */
   .topbar {
     position: sticky;
     top: 0;
@@ -126,7 +125,6 @@
     50% { opacity: 0.45; transform: scale(0.8); }
   }
 
-  /* Search Box */
   .search-wrap {
     position: relative;
   }
@@ -164,7 +162,6 @@
     display: block;
   }
 
-  /* Main Container */
   .container {
     max-width: 1120px;
     margin: 0 auto;
@@ -174,7 +171,6 @@
     gap: 16px;
   }
 
-  /* League Strip */
   .league-strip {
     display: flex;
     gap: 8px;
@@ -213,7 +209,6 @@
     font-weight: 700;
   }
 
-  /* Filter Tabs */
   .filter-bar {
     display: flex;
     align-items: center;
@@ -251,7 +246,6 @@
     color: var(--text-secondary);
   }
 
-  /* Matches Grid */
   .matches-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -272,7 +266,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease;
   }
 
   .match-card:hover {
@@ -409,7 +403,6 @@
     color: var(--text-secondary);
   }
 
-  /* Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -566,14 +559,14 @@
         <div class="brand-badge">SP</div>
         <div>
           <div class="brand-title">SportsPulse <span>LIVE</span></div>
-          <div class="brand-sub">23 Global Leagues & Tournaments</div>
+          <div id="syncSub" class="brand-sub">Syncing live feed...</div>
         </div>
       </div>
       <div class="live-pill"><span class="live-dot"></span>Live Hub</div>
     </div>
 
     <div class="search-wrap">
-      <input id="searchInput" class="search-input" type="text" placeholder="Search team, player, or league (e.g. Santos, Messi, EPL)..." autocomplete="off">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search team, player, or league (e.g. Santos, Messi, Argentina)..." autocomplete="off">
       <button id="clearSearch" class="search-clear" title="Clear">&times;</button>
     </div>
   </div>
@@ -589,7 +582,7 @@
       <button class="tab-btn" data-filter="FT">Finished</button>
       <button class="tab-btn" data-filter="UP">Upcoming</button>
     </div>
-    <div id="countLabel" class="count-label">Showing 0 matches</div>
+    <div id="countLabel" class="count-label">Loading matches...</div>
   </div>
 
   <div id="matchesGrid" class="matches-grid"></div>
@@ -606,34 +599,7 @@
 </div>
 
 <script>
-const LEAGUES = [
-  "All Leagues",
-  "Premier League",
-  "La Liga",
-  "Serie A",
-  "Bundesliga",
-  "Ligue 1",
-  "UEFA Champions League",
-  "UEFA Europa League",
-  "UEFA Conference League",
-  "Brasileirao Serie A",
-  "Argentine Primera Division",
-  "Major League Soccer",
-  "Saudi Pro League",
-  "Liga MX",
-  "Eredivisie",
-  "Primeira Liga",
-  "Copa Libertadores",
-  "FIFA World Cup",
-  "Copa America",
-  "UEFA Euro",
-  "AFCON",
-  "AFC Champions League",
-  "Bangladesh Premier League",
-  "International Friendlies"
-];
-
-const MATCHES = [
+const FALLBACK_MATCHES = [
   {
     id: 1,
     league: "Premier League",
@@ -647,27 +613,23 @@ const MATCHES = [
     stats: { possession: [54, 46], shots: [14, 11], onTarget: [6, 4], corners: [7, 5] },
     players: [
       { name: "Bukayo Saka", team: "ARS", rating: "8.4" },
-      { name: "Mohamed Salah", team: "LIV", rating: "7.8" },
-      { name: "Martin Odegaard", team: "ARS", rating: "8.1" },
-      { name: "Virgil van Dijk", team: "LIV", rating: "7.2" }
+      { name: "Mohamed Salah", team: "LIV", rating: "7.8" }
     ]
   },
   {
     id: 2,
-    league: "La Liga",
-    status: "LIVE",
-    clock: "52'",
-    home: "Real Madrid",
-    away: "FC Barcelona",
-    homeScore: 1,
+    league: "Argentine Primera Division",
+    status: "FT",
+    clock: "FT",
+    home: "Argentina XI",
+    away: "River Plate",
+    homeScore: 2,
     awayScore: 1,
-    venue: "Santiago Bernabeu",
-    stats: { possession: [48, 52], shots: [10, 12], onTarget: [4, 5], corners: [4, 6] },
+    venue: "Mas Monumental",
+    stats: { possession: [56, 44], shots: [13, 8], onTarget: [6, 3], corners: [6, 4] },
     players: [
-      { name: "Jude Bellingham", team: "RMA", rating: "7.9" },
-      { name: "Lamine Yamal", team: "BAR", rating: "8.2" },
-      { name: "Vinicius Jr", team: "RMA", rating: "7.7" },
-      { name: "Pedri", team: "BAR", rating: "7.6" }
+      { name: "Lionel Messi", team: "ARG", rating: "9.0" },
+      { name: "Claudio Echeverri", team: "RIV", rating: "7.6" }
     ]
   },
   {
@@ -683,165 +645,29 @@ const MATCHES = [
     stats: { possession: [51, 49], shots: [13, 13], onTarget: [6, 5], corners: [5, 7] },
     players: [
       { name: "Neymar Jr", team: "SAN", rating: "8.5" },
-      { name: "Estevao Willian", team: "PAL", rating: "8.0" },
-      { name: "Guilherme Augusto", team: "SAN", rating: "7.4" },
-      { name: "Raphael Veiga", team: "PAL", rating: "7.7" }
+      { name: "Estevao Willian", team: "PAL", rating: "8.0" }
     ]
   },
   {
     id: 4,
-    league: "Major League Soccer",
-    status: "FT",
-    clock: "FT",
-    home: "Inter Miami CF",
-    away: "LA Galaxy",
-    homeScore: 3,
-    awayScore: 1,
-    venue: "Chase Stadium",
-    stats: { possession: [58, 42], shots: [16, 9], onTarget: [8, 3], corners: [6, 4] },
-    players: [
-      { name: "Lionel Messi", team: "MIA", rating: "9.2" },
-      { name: "Luis Suarez", team: "MIA", rating: "8.1" },
-      { name: "Riqui Puig", team: "LAG", rating: "7.5" },
-      { name: "Jordi Alba", team: "MIA", rating: "7.8" }
-    ]
-  },
-  {
-    id: 5,
-    league: "Saudi Pro League",
-    status: "FT",
-    clock: "FT",
-    home: "Al-Nassr",
-    away: "Al-Hilal",
-    homeScore: 1,
-    awayScore: 2,
-    venue: "Al-Awwal Park",
-    stats: { possession: [45, 55], shots: [11, 15], onTarget: [4, 7], corners: [5, 8] },
-    players: [
-      { name: "Cristiano Ronaldo", team: "NSR", rating: "7.6" },
-      { name: "Aleksandar Mitrovic", team: "HIL", rating: "8.3" },
-      { name: "Sadio Mane", team: "NSR", rating: "7.2" },
-      { name: "Salem Al-Dawsari", team: "HIL", rating: "8.0" }
-    ]
-  },
-  {
-    id: 6,
-    league: "Serie A",
-    status: "LIVE",
-    clock: "38'",
-    home: "Inter Milan",
-    away: "AC Milan",
-    homeScore: 1,
-    awayScore: 0,
-    venue: "San Siro",
-    stats: { possession: [53, 47], shots: [9, 6], onTarget: [4, 2], corners: [4, 3] },
-    players: [
-      { name: "Lautaro Martinez", team: "INT", rating: "8.0" },
-      { name: "Rafael Leao", team: "MIL", rating: "7.3" },
-      { name: "Nicolo Barella", team: "INT", rating: "7.9" },
-      { name: "Christian Pulisic", team: "MIL", rating: "7.4" }
-    ]
-  },
-  {
-    id: 7,
-    league: "Bundesliga",
-    status: "FT",
-    clock: "FT",
-    home: "Bayern Munich",
-    away: "Borussia Dortmund",
-    homeScore: 3,
-    awayScore: 2,
-    venue: "Allianz Arena",
-    stats: { possession: [57, 43], shots: [18, 12], onTarget: [9, 6], corners: [8, 4] },
-    players: [
-      { name: "Harry Kane", team: "BAY", rating: "8.7" },
-      { name: "Serhou Guirassy", team: "BVB", rating: "8.1" },
-      { name: "Jamal Musiala", team: "BAY", rating: "8.5" },
-      { name: "Julian Brandt", team: "BVB", rating: "7.5" }
-    ]
-  },
-  {
-    id: 8,
-    league: "Ligue 1",
+    league: "La Liga",
     status: "UP",
     clock: "20:00",
-    home: "Paris Saint-Germain",
-    away: "Olympique Marseille",
+    home: "Real Madrid",
+    away: "FC Barcelona",
     homeScore: 0,
     awayScore: 0,
-    venue: "Parc des Princes",
+    venue: "Santiago Bernabeu",
     stats: { possession: [50, 50], shots: [0, 0], onTarget: [0, 0], corners: [0, 0] },
     players: [
-      { name: "Ousmane Dembele", team: "PSG", rating: "7.5" },
-      { name: "Mason Greenwood", team: "OM", rating: "7.4" }
-    ]
-  },
-  {
-    id: 9,
-    league: "UEFA Champions League",
-    status: "UP",
-    clock: "21:00",
-    home: "Manchester City",
-    away: "Atletico Madrid",
-    homeScore: 0,
-    awayScore: 0,
-    venue: "Etihad Stadium",
-    stats: { possession: [50, 50], shots: [0, 0], onTarget: [0, 0], corners: [0, 0] },
-    players: [
-      { name: "Erling Haaland", team: "MCI", rating: "7.8" },
-      { name: "Antoine Griezmann", team: "ATM", rating: "7.7" }
-    ]
-  },
-  {
-    id: 10,
-    league: "Argentine Primera Division",
-    status: "FT",
-    clock: "FT",
-    home: "River Plate",
-    away: "Boca Juniors",
-    homeScore: 2,
-    awayScore: 0,
-    venue: "Mas Monumental",
-    stats: { possession: [55, 45], shots: [14, 7], onTarget: [6, 2], corners: [6, 3] },
-    players: [
-      { name: "Claudio Echeverri", team: "RIV", rating: "8.2" },
-      { name: "Edinson Cavani", team: "BOC", rating: "6.9" }
-    ]
-  },
-  {
-    id: 11,
-    league: "Copa Libertadores",
-    status: "UP",
-    clock: "22:30",
-    home: "Flamengo",
-    away: "Santos FC",
-    homeScore: 0,
-    awayScore: 0,
-    venue: "Maracana",
-    stats: { possession: [50, 50], shots: [0, 0], onTarget: [0, 0], corners: [0, 0] },
-    players: [
-      { name: "Pedro Guilherme", team: "FLA", rating: "7.6" },
-      { name: "Neymar Jr", team: "SAN", rating: "7.9" }
-    ]
-  },
-  {
-    id: 12,
-    league: "Bangladesh Premier League",
-    status: "FT",
-    clock: "FT",
-    home: "Bashundhara Kings",
-    away: "Mohammedan SC",
-    homeScore: 2,
-    awayScore: 1,
-    venue: "Bashundhara Kings Arena",
-    stats: { possession: [56, 44], shots: [12, 8], onTarget: [5, 3], corners: [6, 4] },
-    players: [
-      { name: "Rakib Hossain", team: "BKC", rating: "7.9" },
-      { name: "Muzaffar Muzaffarov", team: "MSC", rating: "7.3" }
+      { name: "Jude Bellingham", team: "RMA", rating: "7.9" },
+      { name: "Lamine Yamal", team: "BAR", rating: "8.2" }
     ]
   }
 ];
 
+let matches = [...FALLBACK_MATCHES];
+let leagues = ["All Leagues"];
 let selectedLeague = "All Leagues";
 let selectedFilter = "ALL";
 let searchQuery = "";
@@ -849,6 +675,7 @@ let searchQuery = "";
 const leagueStripEl = document.getElementById("leagueStrip");
 const matchesGridEl = document.getElementById("matchesGrid");
 const countLabelEl = document.getElementById("countLabel");
+const syncSubEl = document.getElementById("syncSub");
 const searchInputEl = document.getElementById("searchInput");
 const clearSearchEl = document.getElementById("clearSearch");
 const modalBackdropEl = document.getElementById("modalBackdrop");
@@ -857,7 +684,7 @@ const modalLeagueEl = document.getElementById("modalLeague");
 const modalCloseEl = document.getElementById("modalClose");
 
 function initials(name) {
-  return name
+  return String(name || "SP")
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
@@ -865,8 +692,16 @@ function initials(name) {
     .join("");
 }
 
+function rebuildLeagues() {
+  const unique = Array.from(new Set(matches.map(m => m.league).filter(Boolean)));
+  leagues = ["All Leagues", ...unique];
+  if (!leagues.includes(selectedLeague)) {
+    selectedLeague = "All Leagues";
+  }
+}
+
 function renderLeagues() {
-  leagueStripEl.innerHTML = LEAGUES.map(lg => {
+  leagueStripEl.innerHTML = leagues.map(lg => {
     const active = lg === selectedLeague ? "active" : "";
     return `<button class="chip ${active}" data-league="${lg}">${lg}</button>`;
   }).join("");
@@ -882,14 +717,15 @@ function renderLeagues() {
 
 function getFilteredMatches() {
   const q = searchQuery.trim().toLowerCase();
-  return MATCHES.filter(m => {
+  return matches.filter(m => {
     const matchLeague = selectedLeague === "All Leagues" || m.league === selectedLeague;
     const matchStatus = selectedFilter === "ALL" || m.status === selectedFilter;
-    const playerMatch = m.players.some(p => p.name.toLowerCase().includes(q));
+    const playerMatch = (m.players || []).some(p => p.name.toLowerCase().includes(q));
     const matchText = !q ||
       m.home.toLowerCase().includes(q) ||
       m.away.toLowerCase().includes(q) ||
       m.league.toLowerCase().includes(q) ||
+      (m.venue || "").toLowerCase().includes(q) ||
       playerMatch;
     return matchLeague && matchStatus && matchText;
   });
@@ -903,7 +739,7 @@ function renderMatches() {
     matchesGridEl.innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;">
         <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">No matches found</div>
-        <div style="font-size:12px;">Try another keyword like "Santos", "Messi", or switch league/filter.</div>
+        <div style="font-size:12px;">Try another team, league, or switch filter.</div>
       </div>
     `;
     return;
@@ -921,8 +757,8 @@ function renderMatches() {
       ? "Full Time"
       : `Kickoff ${m.clock}`;
 
-    const homeDisp = m.status === "UP" ? "-" : m.homeScore;
-    const awayDisp = m.status === "UP" ? "-" : m.awayScore;
+    const homeDisp = m.status === "UP" ? "-" : (m.homeScore ?? "-");
+    const awayDisp = m.status === "UP" ? "-" : (m.awayScore ?? "-");
 
     return `
       <article class="match-card">
@@ -950,15 +786,15 @@ function renderMatches() {
         </div>
 
         <div class="match-foot">
-          <span>${m.venue}</span>
-          <button class="btn-details" data-id="${m.id}">Stats & Ratings</button>
+          <span>${m.venue || "Stadium"}</span>
+          <button class="btn-details" data-id="${m.id}">Stats & Info</button>
         </div>
       </article>
     `;
   }).join("");
 
   matchesGridEl.querySelectorAll(".btn-details").forEach(btn => {
-    btn.addEventListener("click", () => openModal(Number(btn.dataset.id)));
+    btn.addEventListener("click", () => openModal(btn.dataset.id));
   });
 }
 
@@ -982,11 +818,11 @@ function statBarRow(label, hVal, aVal) {
 }
 
 function openModal(id) {
-  const m = MATCHES.find(item => item.id === id);
+  const m = matches.find(item => String(item.id) === String(id));
   if (!m) return;
-  modalLeagueEl.textContent = `${m.league} • ${m.venue}`;
+  modalLeagueEl.textContent = `${m.league} • ${m.venue || ""}`;
 
-  const scoreText = m.status === "UP" ? "vs" : `${m.homeScore} - ${m.awayScore}`;
+  const scoreText = m.status === "UP" ? "vs" : `${m.homeScore ?? 0} - ${m.awayScore ?? 0}`;
 
   modalBodyEl.innerHTML = `
     <div class="modal-score">
@@ -1004,15 +840,15 @@ function openModal(id) {
       </div>
     </div>
 
-    <div class="section-title">Match Statistics</div>
+    <div class="section-title">Match Summary</div>
     ${statBarRow("Possession %", m.stats.possession[0], m.stats.possession[1])}
     ${statBarRow("Total Shots", m.stats.shots[0], m.stats.shots[1])}
     ${statBarRow("Shots on Target", m.stats.onTarget[0], m.stats.onTarget[1])}
     ${statBarRow("Corners", m.stats.corners[0], m.stats.corners[1])}
 
-    <div class="section-title">Key Player Ratings</div>
+    <div class="section-title">Featured Players</div>
     <div class="player-list">
-      ${m.players.map(p => `
+      ${(m.players || []).map(p => `
         <div class="player-item">
           <div>
             <div style="font-weight:700;">${p.name}</div>
@@ -1029,6 +865,72 @@ function openModal(id) {
 
 function closeModal() {
   modalBackdropEl.classList.remove("open");
+}
+
+function mapApiStatus(ev) {
+  const prog = String(ev.strProgress || "").toUpperCase();
+  const st = String(ev.strStatus || "").toUpperCase();
+  if (prog && prog !== "FT" && prog !== "AET" && prog !== "PEN" && !st.includes("FINISHED") && !st.includes("NOT STARTED")) {
+    return { status: "LIVE", clock: prog.endsWith("'") ? prog : `${prog}'` };
+  }
+  if (st.includes("FT") || st.includes("FINISHED") || prog === "FT") {
+    return { status: "FT", clock: "FT" };
+  }
+  const timeStr = (ev.strTime || "").slice(0, 5) || "TBD";
+  return { status: "UP", clock: timeStr };
+}
+
+async function fetchLiveMatches() {
+  const today = new Date().toISOString().slice(0, 10);
+  const url = `https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${today}&s=Soccer`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Feed error");
+    const data = await res.json();
+    const events = Array.isArray(data.events) ? data.events : [];
+
+    if (!events.length) {
+      syncSubEl.textContent = `Showing sample matches • No soccer feed for ${today}`;
+      return;
+    }
+
+    const mapped = events.slice(0, 30).map((ev, idx) => {
+      const info = mapApiStatus(ev);
+      const hScore = ev.intHomeScore !== null && ev.intHomeScore !== "" ? Number(ev.intHomeScore) : 0;
+      const aScore = ev.intAwayScore !== null && ev.intAwayScore !== "" ? Number(ev.intAwayScore) : 0;
+
+      return {
+        id: ev.idEvent || `api-${idx}`,
+        league: ev.strLeague || "Global Football",
+        status: info.status,
+        clock: info.clock,
+        home: ev.strHomeTeam || "Home",
+        away: ev.strAwayTeam || "Away",
+        homeScore: hScore,
+        awayScore: aScore,
+        venue: ev.strVenue || ev.dateEvent || "Stadium",
+        stats: {
+          possession: [50, 50],
+          shots: [0, 0],
+          onTarget: [0, 0],
+          corners: [0, 0]
+        },
+        players: [
+          { name: ev.strHomeGoalDetails || "Home Lineup", team: "HOME", rating: "-" },
+          { name: ev.strAwayGoalDetails || "Away Lineup", team: "AWAY", rating: "-" }
+        ]
+      };
+    });
+
+    matches = mapped;
+    rebuildLeagues();
+    renderLeagues();
+    renderMatches();
+    syncSubEl.textContent = `Live Feed (${today}) • Auto-refresh 60s`;
+  } catch (err) {
+    syncSubEl.textContent = "Offline / Fallback Mode • Sample Matches";
+  }
 }
 
 searchInputEl.addEventListener("input", e => {
@@ -1058,8 +960,11 @@ modalBackdropEl.addEventListener("click", e => {
   if (e.target === modalBackdropEl) closeModal();
 });
 
+rebuildLeagues();
 renderLeagues();
 renderMatches();
+fetchLiveMatches();
+setInterval(fetchLiveMatches, 60000);
 </script>
 </body>
 </html>
